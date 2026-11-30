@@ -21,7 +21,7 @@ import {
   inReach,
 } from './player.js';
 import { createRender, prepare, draw, spawnDust, updateDust } from './render.js';
-import { drawHud, drawTitle, drawOver, scoreOf } from './hud.js';
+import { drawHud, drawTitle, drawOver } from './hud.js';
 import { setupShot } from './shots.js';
 
 const params = new URLSearchParams(location.search);
@@ -41,6 +41,7 @@ function resize() {
 function sourcesOf(state) {
   const p = state.player; const sources = [{ x: p.x, y: p.y - p.h * 0.55, level: LIGHT_LANTERN }];
   for (const pillar of state.pillars) sources.push({ x: pillar.x, y: pillar.y, level: pillar.level });
+  for (const lamp of state.world.lamps) sources.push(lamp);
   for (const b of state.world.beacons) {
     if (b.lit) sources.push({ x: b.x + 0.5, y: b.y + 0.5, level: LIGHT_BEACON });
   }
@@ -88,6 +89,7 @@ function newState(seed, stage) {
     flash: 0,
     shake: 0,
     hover: null,
+    camLock: false,
     moteTimer: 0,
     cam: { x: 0, y: 0, px: 0, py: 0 },
     rng: mulberry32((seed ^ 0xbeef) >>> 0),
@@ -130,7 +132,7 @@ function step(state, dt, act) {
     }
   }
   if (state.stage === 'over') state.overFade = Math.min(1, state.overFade + dt * 1.5); updateDust(state, dt, view);
-  updateCamera(state, view, dt, false);
+  if (!state.camLock) updateCamera(state, view, dt, false);
 }
 
 function renderAll() {

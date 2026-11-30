@@ -53,6 +53,7 @@ export function createWorld(seed) {
     crack: new Float32Array(w * h),
     surface: new Int16Array(w),
     beacons: [],
+    lamps: [],
     spawn: { x: w * 0.5, y: 30 },
     shaft: { x: 0, y: 30 },
   }; const rng = mulberry32((world.seed ^ 0x9e3779b9) >>> 0);
@@ -179,7 +180,11 @@ function carveSpawn(world) {
   for (let dy = 0; dy < 9; dy++) {
     setTile(world, shaftX, top + dy, B.AIR); setTile(world, shaftX + 1, top + dy, B.AIR);
   }
-  setTile(world, shaftX - 1, top, B.DIRT); setTile(world, shaftX + 2, top, B.DIRT);
+    setTile(world, shaftX - 1, top, B.DIRT);
+  setTile(world, shaftX + 2, top, B.DIRT);
+  // A lantern post at the mouth of the shaft: the one warm thing on the skyline.
+  setTile(world, shaftX + 2, top - 1, B.PILLAR);
+  world.lamps.push({ x: shaftX + 2.5, y: top - 0.5, level: 7 });
 }
 
 // ---------------------------------------------------------------- decay clock

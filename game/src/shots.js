@@ -50,11 +50,16 @@ export function setupShot(state, kind, view) {
 
 function titleShot(state, view) {
   state.stage = 'title'; const p = state.player;
-  lookAt(state, view, p.x, p.y, 0.5, 0.66);
+  lookAt(state, view, p.x + 1, p.y, 0.64, 0.72);
+  // above the world is sky: let the title camera look past the top edge
+  state.cam.py = Math.min(Math.max(state.cam.py, -view.h * 0.5), state.world.h * TILE - view.h);
+  state.cam.x = state.cam.px / TILE;
+  state.cam.y = state.cam.py / TILE;
   // a little crystal light in the mouth of the shaft, so the title frame has a second glow
   const sx = state.world.shaft.x; const sy = state.world.shaft.y;
   setTile(state.world, sx, sy + 2, B.CRYSTAL); setTile(state.world, sx + 1, sy + 3, B.CRYSTAL);
-  clampCam(state, view);
+  state.cam.px = Math.min(Math.max(state.cam.px, 0), state.world.w * TILE - view.w);
+  state.camLock = true;
   return {
     frames: 90,
     input: {},
@@ -66,32 +71,53 @@ function titleShot(state, view) {
 
 function playShot(state, view) {
   state.stage = 'play';
-  const world = state.world; const floor = 66;
-  const x0 = 94; const x1 = 146;
-
-  carve(state, x0, floor - 8, x1, floor - 1); fill(state, x0, floor, x1, floor, B.DEEP);
-  // the chasm the bridge crosses
-  carve(state, 112, floor, 135, floor + 14); setTile(world, 112, floor + 1, B.DEEP);
-  setTile(world, 135, floor + 1, B.DEEP);
-
-  // the bridge: whole where the lamp still reaches, cracked and breaking past it
-  for (let x = 108; x <= 119; x++) setTile(world, x, floor, B.STONE); for (let x = 112; x <= 115; x++) setDecay(state, x, floor, 0.08 + (x - 112) * 0.08, 6.35);
-  for (let x = 116; x <= 119; x++) setDecay(state, x, floor, 0.4 + (x - 116) * 0.06, 6.5);
-
-  // a lantern pillar behind the miner, and crystal seams in the gallery wall
-  setTile(world, 100, floor - 1, B.PILLAR); state.pillars.push({ x: 100.5, y: floor - 0.5, level: 7 });
-  for (const [cx, cy] of [[106, floor - 6], [110, floor - 5], [121, floor - 6], [124, floor - 3], [117, floor - 7]]) {
-    setTile(world, cx, cy, B.CRYSTAL);
+  const world = state.world;
+  const floor = 64;
+  carve(state, 92, floor - 9, 148, floor - 1);
+  fill(state, 92, floor, 107, floor, B.DEEP);
+  fill(state, 132, floor, 148, floor, B.DEEP);
+  carve(state, 108, floor, 131, floor + 16);
+  fill(state, 108, floor + 16, 131, floor + 16, B.DEEP);
+  // the deck: two rows thick over the drop, whole under the lamp, cracking past it
+  for (let x = 106; x <= 121; x++) {
+    setTile(world, x, floor, B.STONE);
+    setTile(world, x, floor + 1, B.STONE);
   }
-
-  stand(state, 104, floor, 1); lookAt(state, view, 108, floor - 3, 0.42, 0.6);
+  for (let x = 111; x <= 115; x++) {
+    setDecay(state, x, floor, 0.05 + (x - 111) * 0.06, 6.3);
+    setDecay(state, x, floor + 1, 0.02 + (x - 111) * 0.05, 6.3);
+  }
+  for (let x = 118; x <= 121; x++) {
+    setDecay(state, x, floor, 0.5 + (x - 118) * 0.07, 6.6);
+    setDecay(state, x, floor + 1, 0.45 + (x - 118) * 0.07, 6.6);
+  }
+  setTile(world, 116, floor, B.AIR);
+  setTile(world, 117, floor, B.AIR);
+  setTile(world, 116, floor + 1, B.AIR);
+  setTile(world, 117, floor + 1, B.AIR);
+  // a lantern pillar abandoned down in the chasm, so the drop has a bottom
+  fill(state, 116, floor + 8, 120, floor + 8, B.DEEP);
+  setTile(world, 118, floor + 7, B.PILLAR);
+  state.pillars.push({ x: 118.5, y: floor + 7.5, level: 7 });
+  for (const p of [[120, floor + 4], [116, floor + 9], [123, floor + 10], [114, floor + 6], [101, floor - 1]]) {
+    if (p[1] === floor - 1) {
+      setTile(world, p[0], p[1], B.PILLAR);
+      state.pillars.push({ x: p[0] + 0.5, y: p[1] + 0.5, level: 7 });
+    } else setTile(world, p[0], p[1], B.CRYSTAL);
+  }
+  for (const p of [[107, floor - 6], [103, floor - 5], [111, floor - 8]]) setTile(world, p[0], p[1], B.CRYSTAL);
+  stand(state, 105, floor, 1);
+  state.crystals = 3;
+  state.rubble = 5;
+  lookAt(state, view, 112, floor - 2, 0.46, 0.6);
   clampCam(state, view);
-
+  state.camLock = true;
   return {
-    frames: 26,
+    frames: 30,
     input: {},
     tick: (s, f) => {
-      const bx = 117 + (f % 3); if (f % 2 === 0) spawnDust(s, bx, floor, 0);
+      if (f % 2 === 0) spawnDust(s, 112 + ((f * 3) % 9), floor, 0);
+      if (f % 3 === 0) spawnDust(s, 116 + (f % 2), floor + 3, 0);
     },
   };
 }
@@ -116,6 +142,7 @@ function buildShot(state, view) {
   stand(state, 110, floor, 1); state.rubble = 6;
   state.crystals = 3; lookAt(state, view, 111, floor - 5, 0.46, 0.58);
   clampCam(state, view);
+  state.camLock = true;
 
   return {
     frames: 40,
@@ -144,7 +171,9 @@ function failShot(state, view) {
   state.overFade = 1; state.maxDepth = 74;
   state.beaconsLit = 1; state.crystals = 2;
   state.rubble = 4; lookAt(state, view, 112, floor - 4, 0.5, 0.6);
-  clampCam(state, view); for (let i = 0; i < 26; i++) spawnDust(state, 104 + (i % 16), floor - 1 - (i % 3), 0);
+  clampCam(state, view);
+  state.camLock = true;
+  for (let i = 0; i < 26; i++) spawnDust(state, 104 + (i % 16), floor - 1 - (i % 3), 0);
 
   return {
     frames: 18,

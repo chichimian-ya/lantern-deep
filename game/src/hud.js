@@ -63,8 +63,9 @@ export function drawHud(ctx, state, view) {
 
 export function drawTitle(ctx, view, time, showPrompt) {
   const { w, h } = view; const shade = ctx.createLinearGradient(0, 0, 0, h);
-  shade.addColorStop(0, 'rgba(4,6,13,0.62)'); shade.addColorStop(0.5, 'rgba(4,6,13,0.72)');
-  shade.addColorStop(1, 'rgba(3,5,10,0.94)'); ctx.fillStyle = shade;
+    shade.addColorStop(0, 'rgba(4,6,13,0.26)');
+  shade.addColorStop(0.52, 'rgba(4,6,13,0.5)');
+  shade.addColorStop(1, 'rgba(3,5,10,0.93)'); ctx.fillStyle = shade;
   ctx.fillRect(0, 0, w, h);
 
   const size = Math.min(78, Math.round(w * 0.062));

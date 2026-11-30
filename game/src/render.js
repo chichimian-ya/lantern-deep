@@ -99,11 +99,32 @@ function drawBackground(ctx, state, view, r) {
   grd.addColorStop(0, COLORS.skyTop);
   grd.addColorStop(0.55, COLORS.skyMid);
   grd.addColorStop(1, COLORS.void);
-  ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, w, h);
+  const moon = clamp(1 - state.cam.py / 520, 0, 1);
+  if (moon > 0.02) {
+    const mx = w * 0.2;
+    const my = h * 0.24;
+    const halo = ctx.createRadialGradient(mx, my, 0, mx, my, 230);
+    halo.addColorStop(0, `rgba(190,215,255,${0.3 * moon})`);
+    halo.addColorStop(0.14, `rgba(150,182,238,${0.12 * moon})`);
+    halo.addColorStop(1, 'rgba(120,160,220,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(mx - 240, my - 240, 480, 480);
+    ctx.fillStyle = `rgba(222,233,255,${0.82 * moon})`;
+    ctx.beginPath();
+    ctx.arc(mx, my, 24, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = `rgba(120,142,186,${0.3 * moon})`;
+    ctx.beginPath();
+    ctx.arc(mx - 8, my - 6, 7, 0, TAU);
+    ctx.arc(mx + 8, my + 7, 4.5, 0, TAU);
+    ctx.fill();
+  }
   const layers = [
-    [0.07, 44, 0.46, '#0c1526'],
-    [0.16, 62, 0.6, '#08101f'],
-    [0.3, 86, 0.78, '#060b16'],
+    [0.07, 44, 0.46, '#111e35'],
+    [0.16, 62, 0.6, '#0b1528'],
+    [0.3, 86, 0.78, '#070d1a'],
   ];
   for (let li = 0; li < 3; li++) {
     const [f, amp, base, col] = layers[li];
@@ -132,8 +153,9 @@ function drawTiles(ctx, state, view, r) {
       const crack = world.crack[i];
       if (crack > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.sin(crack * 22 + state.time * 7);
       ctx.drawImage(r.atlas[id][(hash2(tx, ty, world.seed) * 4) | 0], sx, sy); ctx.globalAlpha = 1;
-      if (crack <= 0) continue;
-      ctx.strokeStyle = `rgba(8,10,16,${0.25 + crack * 0.55})`; ctx.lineWidth = 1 + crack * 1.5;
+            if (crack <= 0) continue;
+      ctx.strokeStyle = `rgba(255,178,104,${0.12 + crack * 0.5})`;
+      ctx.lineWidth = 1 + crack * 1.5;
       ctx.beginPath(); ctx.moveTo(sx + 3, sy + 2);
       ctx.lineTo(sx + 11, sy + 9); ctx.lineTo(sx + 7, sy + 18);
       ctx.moveTo(sx + 11, sy + 9); ctx.lineTo(sx + 18, sy + 6);
@@ -149,7 +171,7 @@ function drawDarkness(ctx, state, view, r) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, view.w, view.h);
-  g.fillStyle = 'rgba(4,7,15,0.9)';
+  g.fillStyle = 'rgba(4,7,15,0.84)';
   g.fillRect(0, 0, view.w, view.h);
   g.globalCompositeOperation = 'destination-out';
   const { x0, x1, y0, y1 } = bounds(state, view, 2);
@@ -177,15 +199,21 @@ function drawLight(ctx, state, view, r) {
     if (x < -radius || y < -radius || x > view.w + radius || y > view.h + radius) return;
     ctx.globalAlpha = alpha; ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
   };
-  for (const pillar of state.pillars) bloom(pillar.x, pillar.y, 150, r.glowSprite, 0.42);
-  bloom(state.player.x, state.player.y - state.player.h * 0.55, 170, r.glowSprite, 0.38);
-  for (const b of world.beacons) bloom(b.x + 0.5, b.y + 0.5, b.lit ? 210 : 54, b.lit ? r.glowSprite : r.coolSprite, b.lit ? 0.5 : 0.16);
+  for (const pillar of state.pillars) bloom(pillar.x, pillar.y, 130, r.glowSprite, 0.4);
+  for (const lamp of world.lamps) bloom(lamp.x, lamp.y, 190, r.glowSprite, 0.42);
+  bloom(state.player.x, state.player.y - state.player.h * 0.55, 160, r.glowSprite, 0.4);
+  for (const b of world.beacons) bloom(b.x + 0.5, b.y + 0.5, b.lit ? 190 : 40, b.lit ? r.glowSprite : r.coolSprite, b.lit ? 0.45 : 0.1);
   const { x0, x1, y0, y1 } = bounds(state, view, 1);
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
       const id = world.tiles[ty * world.w + tx];
-      if (id === B.CRYSTAL) bloom(tx + 0.5, ty + 0.5, 46, r.coolSprite, 0.35);
-      else if (id === B.PILLAR) bloom(tx + 0.5, ty + 0.5, 44, r.glowSprite, 0.55);
+      const lit = world.light[ty * world.w + tx];
+      if (id === B.CRYSTAL && lit > 0) bloom(tx + 0.5, ty + 0.5, 18 + lit * 3, r.coolSprite, 0.16 + lit * 0.03);
+      else if (id === B.PILLAR) bloom(tx + 0.5, ty + 0.5, 90, r.glowSprite, 0.4);
+      // A block that has lost its light burns at the cracks for a moment before it goes:
+      // the only thing you can see of the tunnel collapsing behind you.
+      const cracking = world.crack[ty * world.w + tx];
+      if (cracking > 0) bloom(tx + 0.5, ty + 0.5, 30, r.glowSprite, 0.1 + cracking * 0.18);
     }
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';

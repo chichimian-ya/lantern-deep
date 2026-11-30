@@ -15,7 +15,7 @@ export function computeLight(world, sources) {
   for (let x = 0; x < w; x++) {
     const top = world.surface[x];
     for (let y = Math.max(0, top - 2); y <= Math.min(h - 1, top + 2); y++) {
-      const level = y <= top ? 4 : y === top + 1 ? 2 : 1;
+      const level = y <= top ? 5 : y === top + 1 ? 2 : 1;
       if (!gloom[y * w + x]) light[y * w + x] = level;
     }
   }

@@ -66,9 +66,9 @@ export const B = {
 export const BLOCKS = [
   null,
   { name: 'soil', hardness: 0.3, palette: ['#3b2e24', '#54402e', '#241a12', '#6b5236'] },
-  { name: 'stone', hardness: 0.55, palette: ['#39414f', '#4b5668', '#222833', '#5b6779'] },
+  { name: 'stone', hardness: 0.55, palette: ['#3f4859', '#525e72', '#252b38', '#616e83'] },
   { name: 'moss', hardness: 0.34, palette: ['#31463a', '#46604b', '#1c2a22', '#5b7a5a'] },
-  { name: 'deep stone', hardness: 0.9, palette: ['#242b3e', '#333c52', '#131722', '#414c66'] },
+  { name: 'deep stone', hardness: 0.9, palette: ['#2b3346', '#3d4860', '#181d2b', '#4a5670'] },
   { name: 'crystal', hardness: 0.8, palette: ['#1e4d52', '#5ff5e0', '#123336', '#a9fff2'] },
   { name: 'lantern pillar', hardness: 1.1, palette: ['#463a28', '#ffd27a', '#241c12', '#ffe9b8'] },
   { name: 'beacon', hardness: Infinity, palette: ['#2b3550', '#5ff5e0', '#171c29', '#ffd27a'] },

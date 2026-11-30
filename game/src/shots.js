@@ -50,7 +50,7 @@ export function setupShot(state, kind, view) {
 
 function titleShot(state, view) {
   state.stage = 'title'; const p = state.player;
-  lookAt(state, view, p.x + 1, p.y, 0.64, 0.72);
+  lookAt(state, view, p.x + 1, p.y, 0.64, 0.8);
   // above the world is sky: let the title camera look past the top edge
   state.cam.py = Math.min(Math.max(state.cam.py, -view.h * 0.5), state.world.h * TILE - view.h);
   state.cam.x = state.cam.px / TILE;

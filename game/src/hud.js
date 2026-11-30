@@ -107,7 +107,7 @@ export function drawTitle(ctx, view, time, showPrompt) {
 
 export function drawOver(ctx, state, view) {
   const { w, h } = view; const fade = Math.min(1, state.overFade || 0);
-  ctx.fillStyle = `rgba(3,5,10,${0.55 * fade + 0.25})`;
+  ctx.fillStyle = `rgba(3,5,10,${0.42 * fade + 0.14})`;
   ctx.fillRect(0, 0, w, h);
 
   const won = state.won;

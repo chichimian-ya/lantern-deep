@@ -26,6 +26,7 @@ export function createPlayer(world) {
     w: 0.7,
     h: 1.7,
     onGround: false,
+    wasGround: false,
     face: 1,
     walk: 0,
     lampSwing: 0,
@@ -78,7 +79,11 @@ export function updatePlayer(state, input, dt) {
   }
   p.vy = Math.min(p.vy + GRAVITY * dt, MAX_FALL);
 
-  moveX(world, p, p.vx * dt); moveY(world, p, p.vy * dt);
+    moveX(world, p, p.vx * dt);
+  const fallSpeed = p.vy;
+  moveY(world, p, p.vy * dt);
+  if (p.onGround && !p.wasGround && fallSpeed > 7) spawnDust(state, Math.floor(p.x), Math.floor(p.y), 0);
+  p.wasGround = p.onGround;
 
   // If a block is put where the miner stands, step up out of it instead of sticking.
   let guard = 0;
@@ -162,5 +167,6 @@ export function touchBeacons(state) {
     state.crystals += BEACON_REWARD; state.flash = 1;
     state.shake = 0.35;
     state.toast = { text: `BEACON ${state.beaconsLit}/3 LIT  +${BEACON_REWARD} CRYSTALS`, ttl: 3 };
+    for (let i = 0; i < 4; i++) spawnDust(state, b.x + (i % 2), b.y, B.CRYSTAL);
   }
 }

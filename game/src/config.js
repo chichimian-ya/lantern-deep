@@ -15,6 +15,10 @@ export const LIGHT_PILLAR = 7;
 export const LIGHT_BEACON = 9;
 export const LIGHT_MAX = 9;
 
+// sky ambient: the crust is held by daylight, a little under it is not
+export const SKY_LEVEL = 5;
+export const SKY_FADE = 2;
+
 // the twist
 export const DECAY_DELAY = 6; // seconds a block stands after light leaves it
 export const DECAY_PER_LEVEL = 0.12; // brighter blocks were, longer they hold
@@ -25,7 +29,7 @@ export const DARK_LIMIT = 1.5; // seconds in the blind dark before it takes you
 export const REACH = 4.6;
 export const PILLAR_COST = 1;
 export const BEACON_REWARD = 3;
-export const BEACON_TOUCH = 2.4;
+export const BEACON_TOUCH = 2.6; // close enough to touch, not pixel-perfect
 export const SCORE_BEACON = 1000;
 export const SCORE_DEPTH = 10;
 export const DEPTH_BASELINE = 26; // depth 0 is this tile row
@@ -35,6 +39,7 @@ export const MOVE_SPEED = 6.2;
 export const JUMP_SPEED = 13.2;
 export const GRAVITY = 46;
 export const MAX_FALL = 28;
+export const COYOTE_TIME = 0.1; // a jump still counts this long after leaving a ledge
 
 export const COLORS = {
   skyTop: '#0b1020',

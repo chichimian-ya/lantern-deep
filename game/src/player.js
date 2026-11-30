@@ -13,6 +13,7 @@ import {
   BEACON_TOUCH,
   LIGHT_PILLAR,
   DEPTH_BASELINE,
+  COYOTE_TIME,
 } from './config.js';
 import { tileAt, setTile, isSolidAt, hardnessOf, depthAt } from './world.js';
 import { spawnDust } from './render.js';
@@ -31,6 +32,7 @@ export function createPlayer(world) {
     walk: 0,
     lampSwing: 0,
     justJumped: false,
+    coyote: 0,
   };
 }
 
@@ -74,8 +76,11 @@ export function updatePlayer(state, input, dt) {
   const { world, player: p } = state; const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   p.vx = dir * MOVE_SPEED; if (dir !== 0) p.face = dir;
 
-  if (input.jump && p.onGround) {
-    p.vy = -JUMP_SPEED; p.onGround = false;
+  // Coyote time: a jump pressed just after stepping off a ledge still counts, so the
+  // edge of a collapsing bridge does not eat the input.
+  p.coyote = p.onGround ? COYOTE_TIME : Math.max(0, p.coyote - dt);
+  if (input.jump && p.coyote > 0) {
+    p.vy = -JUMP_SPEED; p.onGround = false; p.coyote = 0;
   }
   p.vy = Math.min(p.vy + GRAVITY * dt, MAX_FALL);
 

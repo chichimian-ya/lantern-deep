@@ -51,6 +51,19 @@ export function fbm2(x, y, seed, octaves = 3) {
   return value / total;
 }
 
+// A seed may be a word: the same text always means the same world.
+export function seedFrom(input) {
+  const n = Number(input);
+  if (Number.isFinite(n)) return n >>> 0;
+  const text = String(input);
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 export function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }

@@ -91,6 +91,8 @@ function playShot(state, view) {
     setDecay(state, x, floor, 0.5 + (x - 118) * 0.07, 6.6);
     setDecay(state, x, floor + 1, 0.45 + (x - 118) * 0.07, 6.6);
   }
+  // the far lip is already letting go, so the gap reads as a collapse, not a hole
+  for (let x = 122; x <= 124; x++) setDecay(state, x, floor, 0.62 + (x - 122) * 0.09, 6.8);
   setTile(world, 116, floor, B.AIR);
   setTile(world, 117, floor, B.AIR);
   setTile(world, 116, floor + 1, B.AIR);

@@ -40,6 +40,12 @@ export function drawHud(ctx, state, view) {
       'center',
       0,
     );
+    // One line of direction for the first seconds, then the world speaks for itself.
+    if (state.beaconsLit < 3 && state.time < 7) {
+      ctx.globalAlpha = Math.min(1, (7 - state.time) / 1.2);
+      label(ctx, 'wake the three dead beacons', view.w / 2, view.h * 0.24, 13, 'rgba(255,226,176,0.92)', 'center', 8);
+      ctx.globalAlpha = 1;
+    }
   }
 
   if (state.dark > 0.02 && state.stage === 'play') {

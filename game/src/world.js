@@ -175,6 +175,15 @@ function seedGloom(world) {
 
 function carveSpawn(world) {
   const sx = Math.floor(world.w * 0.5); world.spawn = { x: sx + 0.5, y: world.surface[sx] };
+  // The first step should not be a fall: keep both rows under the spawn solid, even
+  // where a cavern happened to open right at the surface.
+  for (let dx = -2; dx <= 2; dx++) {
+    for (let dy = 0; dy < 2; dy++) {
+      if (tileAt(world, sx + dx, world.surface[sx] + dy) === B.AIR) {
+        setTile(world, sx + dx, world.surface[sx] + dy, B.STONE);
+      }
+    }
+  }
   const shaftX = sx + 3; const top = world.surface[shaftX];
   world.shaft = { x: shaftX, y: top };
   for (let dy = 0; dy < 9; dy++) {

@@ -119,7 +119,10 @@ function drawTiles(ctx, state, view, r) {
       if (crack > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.sin(crack * 22 + state.time * 7);
       ctx.drawImage(r.atlas[id][(hash2(tx, ty, world.seed) * 4) | 0], sx, sy); ctx.globalAlpha = 1;
             if (crack <= 0) continue;
-      ctx.strokeStyle = `rgba(255,178,104,${0.12 + crack * 0.5})`;
+      // The tile heats up before it lets go, so a collapsing deck reads at a glance.
+      ctx.fillStyle = `rgba(255,150,86,${0.03 + crack * 0.13})`;
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.strokeStyle = `rgba(255,190,120,${0.2 + crack * 0.6})`;
       ctx.lineWidth = 1 + crack * 1.5; ctx.beginPath(); ctx.moveTo(sx + 3, sy + 2);
       ctx.lineTo(sx + 11, sy + 9); ctx.lineTo(sx + 7, sy + 18); ctx.moveTo(sx + 11, sy + 9); ctx.lineTo(sx + 18, sy + 6);
       ctx.stroke();

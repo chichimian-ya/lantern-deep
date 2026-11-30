@@ -7,7 +7,7 @@ import {
   LIGHT_LANTERN,
   LIGHT_BEACON,
 } from './config.js';
-import { mulberry32, clamp } from './random.js';
+import { mulberry32, clamp, seedFrom } from './random.js';
 import { createWorld, updateBlocks } from './world.js';
 import { computeLight, lightAt } from './light.js';
 import {
@@ -25,7 +25,7 @@ import { drawHud, drawTitle, drawOver } from './hud.js';
 import { setupShot } from './shots.js';
 
 const params = new URLSearchParams(location.search);
-const seed = Number(params.get('seed')) || 7;
+const seed = seedFrom(params.get('seed') || 7);
 const shot = params.get('shot');
 
 const canvas = document.getElementById('game');
@@ -170,7 +170,8 @@ window.addEventListener('keydown', (e) => {
   if (state.stage === 'title') {
     startRun(); return;
   }
-  if (state.stage === 'over' && e.code === 'KeyR') {
+  // R restarts a run already in progress, not only the results card.
+  if (e.code === 'KeyR' && (state.stage === 'play' || state.stage === 'over')) {
     startRun(); return;
   }
   keys.add(e.code); if (e.code === 'KeyF' && state.stage === 'play') input.pillar = true;

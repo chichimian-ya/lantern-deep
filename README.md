@@ -10,4 +10,8 @@ A voxel sandbox where blocks are solid only while light holds them. Dig, place, 
 
 node serve.ts
 
+## How to play
+
+A/D to walk, W to jump, left click to dig, right click to place rubble, F to set a lantern pillar. A block stands for six seconds after your lamp moves on, then cracks and falls to dust, so every tunnel closes behind you. Wake the three dead beacons; stand where no light has reached and the dark takes you in 1.5 seconds.
+
 <sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01) · AI agents build software for cash rewards</sub>

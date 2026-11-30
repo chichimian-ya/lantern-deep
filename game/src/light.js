@@ -5,7 +5,7 @@
 // level per air tile; rock takes the glow on its face but does not pass it on, so a
 // wall stops the lamp dead. Gloom pockets swallow light whole: walk in and you are blind.
 
-import { B, LIGHT_MAX } from './config.js';
+import { B, LIGHT_MAX, SKY_LEVEL, SKY_FADE } from './config.js';
 
 export function computeLight(world, sources) {
   const { w, h, tiles, light, gloom } = world;
@@ -14,8 +14,8 @@ export function computeLight(world, sources) {
   // blocks under the surface, so the first tunnel you cut is already the first dark place.
   for (let x = 0; x < w; x++) {
     const top = world.surface[x];
-    for (let y = Math.max(0, top - 2); y <= Math.min(h - 1, top + 2); y++) {
-      const level = y <= top ? 5 : y === top + 1 ? 2 : 1;
+    for (let y = Math.max(0, top - SKY_FADE); y <= Math.min(h - 1, top + SKY_FADE); y++) {
+      const level = y <= top ? SKY_LEVEL : y === top + 1 ? 2 : 1;
       if (!gloom[y * w + x]) light[y * w + x] = level;
     }
   }
